@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TEST · Ballon d'or des OG</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="claude:search" content="Page de vote en direct pour le Ballon d'or des OG, en noir et or façon cérémonie de football. Les catégories sont votées une par une en touchant la photo d'un nominé ; dès 10 votes, le vainqueur apparaît en plein écran avec une médaille d'argent, et celui de Og de l'année remporte le Ballon d'or. En cas d'égalité, un vote de départage s'ouvre. À la fin, un PDF du palmarès se télécharge.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Noir de gala, or champagne : la cérémonie du Ballon d'or */
+  :root { --bg:#070708; --ink:#14110b; --line:#3a3120; --gold:#e2c15a; --gold2:#f7e3a0; --gold3:#9c7a22; --silver:#d9dde3; --text:#f5f1e6; --muted:#9a927e;
+          --serif:"Cinzel", "Cambria", Georgia, serif; --sans:"Montserrat", Arial, Helvetica, sans-serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; color:var(--text); font-family:var(--sans); background:var(--bg) url("assets/bg-phone.jpg") center top / cover fixed; min-height:100vh; }
+  main { max-width:560px; margin:0 auto; padding:22px 16px 56px; }
+  .goldtext { background:linear-gradient(180deg, var(--gold2), var(--gold) 45%, var(--gold3)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .card { background:rgba(20,17,11,.82); border:1px solid var(--line); border-radius:18px; padding:20px 18px; margin-bottom:18px; backdrop-filter:blur(6px); }
+  .kicker { font-size:11px; font-weight:700; letter-spacing:.32em; text-transform:uppercase; color:var(--gold); }
+  .muted { color:var(--muted); }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+  header { text-align:center; padding:6px 0 18px; }
+  header img { width:96px; height:96px; filter:drop-shadow(0 0 24px rgba(226,193,90,.45)); }
+  header h1 { font-family:var(--serif); font-weight:800; font-size:34px; letter-spacing:.08em; margin:10px 0 0; line-height:1.1; }
+  header .sub { font-family:var(--serif); font-weight:600; letter-spacing:.5em; font-size:15px; margin:4px 0 12px; padding-left:.5em; }
+  #status { font-size:13px; }
+  #note { color:#f0a6a0; text-align:center; margin:0 0 12px; }
+  #note:empty { display:none; }
+</style>
+<header>
+  <img src="assets/ballon.png" alt="">
+  <h1 class="goldtext">BALLON D'OR</h1>
+  <div class="sub">DES OG</div>
+  <div class="muted" id="status">Connexion au vote…</div>
+</header>
+<p id="note" role="status"></p>
+<style>
+  #testbox { border:2px dashed var(--gold); border-radius:16px; padding:14px; margin:0 0 18px; text-align:center; background:rgba(226,193,90,.08); }
+  #testbox b { color:var(--gold); letter-spacing:.2em; }
+</style>
+<div id="testbox">
+  <b>PAGE DE TEST</b>
+  <p class="muted" style="margin:6px 0 10px">Les votes d'ici ne comptent pas pour la soirée.</p>
+  <button class="main" id="simBtn" style="margin-top:0">SIMULER 10 VOTES</button>
+  <div class="muted" id="simMsg" style="margin-top:8px"></div>
+</div>
+
+
+<style>
+  .cat-title { font-family:var(--serif); font-weight:800; font-size:28px; line-height:1.15; margin:8px 0 4px; }
+  #award { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--silver); margin-top:4px; }
+  #award img { width:28px; height:28px; }
+  #award.gold { color:var(--gold); font-weight:700; }
+  #tieBanner { background:linear-gradient(90deg, rgba(226,193,90,.18), rgba(226,193,90,.06)); border:1px solid var(--gold); color:var(--gold2); border-radius:12px; padding:10px 12px; font-weight:700; margin:12px 0 0; }
+  #tieBanner[hidden] { display:none; }
+  .countrow { display:flex; justify-content:space-between; font-size:13px; margin-top:16px; }
+  .bar { height:6px; background:#0b0a07; border:1px solid var(--line); border-radius:99px; overflow:hidden; margin:8px 0 6px; }
+  .bar > i { display:block; height:100%; width:0; background:linear-gradient(90deg, var(--gold3), var(--gold), var(--gold2)); transition:width .5s; }
+  .lbl { display:block; margin:18px 0 10px; }
+  select { width:100%; padding:13px 12px; border-radius:12px; border:1px solid var(--line); background:#0b0a07; color:var(--text); font-size:16px; font-family:var(--sans); }
+  .faces { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px 10px; }
+  .face { background:none; border:0; padding:0; color:var(--text); cursor:pointer; font-family:var(--sans); font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+  .face img { display:block; width:84%; margin:0 auto 8px; aspect-ratio:1; object-fit:cover; border-radius:50%; border:3px solid #5b4b22; transition:transform .2s, border-color .2s, box-shadow .2s; }
+  .face[aria-pressed="true"] img { border-color:var(--gold); box-shadow:0 0 0 3px rgba(226,193,90,.25), 0 0 28px rgba(226,193,90,.55); transform:scale(1.06); }
+  .face[aria-pressed="true"] { color:var(--gold); }
+  button.main { width:100%; margin-top:20px; padding:16px; border:0; border-radius:14px; cursor:pointer; font-family:var(--serif); font-weight:800; font-size:18px; letter-spacing:.14em;
+                color:#1a1406; background:linear-gradient(180deg, var(--gold2), var(--gold) 55%, var(--gold3)); box-shadow:0 8px 30px rgba(226,193,90,.25); }
+  button.main:disabled { background:#2b2618; color:#6f6650; box-shadow:none; cursor:not-allowed; }
+  #formMsg { margin-top:12px; min-height:1em; font-size:14px; text-align:center; }
+</style>
+<section class="card" id="current" hidden>
+  <div class="kicker" id="catNum"></div>
+  <h2 class="cat-title" id="catName"></h2>
+  <div id="award"><img id="awardImg" alt=""><span id="awardTxt"></span></div>
+  <div id="tieBanner" hidden></div>
+  <div class="countrow"><span class="muted">Votes</span><span id="count"></span></div>
+  <div class="bar"><i id="barFill"></i></div>
+  <div id="form">
+    <label class="lbl kicker" for="voter">Qui vote ?</label>
+    <select id="voter"></select>
+    <div class="lbl kicker" id="pickLbl">Ton vote</div>
+    <div class="faces" id="faces" role="group" aria-labelledby="pickLbl"></div>
+    <button class="main" id="submit" disabled>VOTER</button>
+  </div>
+  <div class="muted" id="formMsg" role="status"></div>
+</section>
+
+<style>
+  #end { text-align:center; }
+  #end h2 { font-family:var(--serif); font-weight:800; font-size:26px; margin:8px 0 6px; }
+</style>
+<section class="card" id="end" hidden>
+  <div class="kicker">Fin de la cérémonie</div>
+  <h2 class="goldtext">Le palmarès est complet</h2>
+  <p class="muted">Les 12 catégories ont leur vainqueur. Le palmarès est prêt en PDF.</p>
+  <button class="main" id="pdfBtn">TÉLÉCHARGER LE PDF</button>
+  <div class="muted" id="pdfMsg" role="status"></div>
+</section>
+
+<style>
+  #palmares > .kicker { text-align:center; margin:30px 0 14px; }
+  .win { display:flex; gap:14px; align-items:center; background:rgba(20,17,11,.82); border:1px solid var(--line); border-radius:18px; padding:12px 14px; margin-bottom:12px; }
+  .win .pics { display:flex; flex-shrink:0; }
+  .win .pics img { width:72px; height:72px; border-radius:50%; object-fit:cover; border:3px solid var(--silver); }
+  .win .pics img + img { margin-left:-22px; }
+  .win .t { font-size:11px; font-weight:700; letter-spacing:.22em; text-transform:uppercase; color:var(--gold); }
+  .win .n { font-family:var(--serif); font-weight:800; font-size:22px; margin:3px 0; }
+  .win .m { display:flex; align-items:center; gap:6px; color:var(--silver); font-size:13px; }
+  .win .m img { width:22px; height:22px; }
+  .win.gold { border:1px solid var(--gold); background:linear-gradient(135deg, rgba(226,193,90,.22), rgba(20,17,11,.9) 60%); box-shadow:0 0 34px rgba(226,193,90,.18); }
+  .win.gold .pics img { border-color:var(--gold); width:84px; height:84px; }
+  .win.gold .m { color:var(--gold); font-weight:700; }
+  .win.fresh { animation:pop .7s ease-out; }
+  @keyframes pop { from { transform:scale(.9); opacity:0; } to { transform:none; opacity:1; } }
+</style>
+<section id="palmares" hidden>
+  <div class="kicker">Palmarès</div>
+  <div id="wins"></div>
+</section>
+
+<style>
+  #reveal { position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center; padding:24px; text-align:center;
+            background:radial-gradient(ellipse at 50% 35%, rgba(226,193,90,.30), rgba(7,7,8,.97) 62%), #070708; }
+  #reveal[hidden] { display:none; }
+  #reveal::before { content:""; position:absolute; inset:0; pointer-events:none; opacity:.5;
+            background:repeating-conic-gradient(from 0deg at 50% -10%, rgba(247,227,160,.10) 0deg 3deg, transparent 3deg 14deg); }
+  #reveal .box { position:relative; max-width:440px; animation:pop .8s ease-out; }
+  #reveal .k { font-size:12px; font-weight:700; letter-spacing:.4em; text-transform:uppercase; color:var(--muted); }
+  #reveal .c { font-family:var(--serif); font-weight:800; font-size:30px; margin:8px 0 22px; }
+  #reveal .pics { display:flex; justify-content:center; gap:14px; }
+  #reveal .pics img { width:210px; max-width:42vw; aspect-ratio:1; border-radius:50%; object-fit:cover; border:6px solid var(--silver); box-shadow:0 0 50px rgba(217,221,227,.35); }
+  #reveal .n { font-family:var(--serif); font-weight:800; font-size:44px; letter-spacing:.04em; margin:18px 0 6px; text-transform:uppercase; }
+  #reveal .m { display:flex; align-items:center; justify-content:center; gap:10px; color:var(--silver); font-size:20px; font-weight:600; }
+  #reveal .m img { width:44px; height:44px; }
+  #reveal.gold .pics img { border-color:var(--gold); width:250px; box-shadow:0 0 70px rgba(226,193,90,.6); }
+  #reveal.gold .m { color:var(--gold); font-family:var(--serif); font-weight:800; font-size:28px; }
+  #reveal.gold .m img { width:64px; height:64px; }
+  #reveal button { margin-top:26px; background:transparent; color:var(--gold); border:1px solid var(--gold3); border-radius:12px; padding:11px 22px; font-size:13px; font-weight:700; letter-spacing:.2em; font-family:var(--sans); cursor:pointer; }
+</style>
+<div id="reveal" hidden role="dialog" aria-modal="true" aria-labelledby="revealCat">
+  <div class="box">
+    <div class="k" id="revealKind">Vainqueur</div>
+    <div class="c goldtext" id="revealCat"></div>
+    <div class="pics" id="revealPics"></div>
+    <div class="n" id="revealName"></div>
+    <div class="m"><img id="revealImg" alt=""><span id="revealSub"></span></div>
+    <button id="revealClose">CONTINUER</button>
+  </div>
+</div>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const THRESH = 10;
+const PEOPLE = [
+  { id: "younes", label: "youn's" }, { id: "sof", label: "safsoufe" }, { id: "webos", label: "webos" },
+  { id: "matt", label: "tieums" }, { id: "kaan", label: "k2" }, { id: "vic", label: "vikes" },
+  { id: "flo", label: "blicky" }, { id: "idriss", label: "didzz" }, { id: "nata", label: "morei" },
+  { id: "amir", label: "prince" }, { id: "papito", label: "papito" }
+];
+const IDS = new Set(PEOPLE.map(p => p.id));
+const CATS = ["Le plus drôle", "Bdg", "Kibitz", "Juda de l'année", "Crousty de l'année", "Flopeur",
+  "Alcoolique", "Drogueman", "Buteur n°9", "El Pistolero", "Scèneur de l'année", "Og de l'année"];
+
+const $ = id => document.getElementById(id);
+// La dernière catégorie, Og de l'année, remporte le Ballon d'or ; les autres une médaille d'argent
+const FINAL = CATS.length - 1;
+const award = i => i === FINAL ? { img: "assets/ballon.png", text: "Ballon d'or" } : { img: "assets/medaille-argent.png", text: "Médaille d'argent" };
+const labelOf = id => (PEOPLE.find(p => p.id === id) || { label: id }).label;
+const face = id => "faces/" + id + ".jpg";
+
+// Les votes passent par un canal ntfy.sh au nom aléatoire : pas de compte, pas de serveur à gérer.
+const NTFY = window.__NTFY || "https://ntfy.sh";
+const TOPIC = "ballondor-og-test-oy6fa1e7btzu";
+let online = false, canWrite = null, votes = [], shownKey = null, shownCat = null, shownRound = 1, known = null;
+let picked = { voter: "", nominee: "" };
+const revealQueue = [];
+
+// ---- Résultats ----
+// Votes d'un tour, dans l'ordre d'arrivée (les votes sans tour sont ceux du 1er tour)
+function votesOf(i, r) {
+  return votes.filter(v => v.cat === i && (v.round || 1) === r).sort((a, b) => (a.at - b.at) || (a.id < b.id ? -1 : 1));
+}
+// Les 10 premiers votes d'un tour décident. En cas d'égalité, un tour de départage s'ouvre entre les ex æquo.
+function resolve(i) {
+  let candidates = PEOPLE.map(p => p.id), r = 1;
+  while (true) {
+    const v = votesOf(i, r).filter(x => candidates.includes(x.nominee));
+    if (v.length < THRESH) return { winner: null, round: r, candidates, votes: v };
+    const counts = {};
+    v.slice(0, THRESH).forEach(x => counts[x.nominee] = (counts[x.nominee] || 0) + 1);
+    const top = Math.max(...Object.values(counts));
+    const tied = candidates.filter(id => counts[id] === top);
+    if (tied.length === 1 || r >= 30) return { winner: tied, round: r, candidates };
+    candidates = tied; r++;
+  }
+}
+const winnerOf = i => resolve(i).winner;
+const currentIndex = () => CATS.findIndex((_, i) => !winnerOf(i));
+const names = ids => ids.map(labelOf).join(" et ");
+
+// ---- Affichage ----
+function img(src, alt) { const e = document.createElement("img"); e.src = src; e.alt = alt; return e; }
+
+function buildForm(i, st) {
+  if (shownKey !== null) picked.nominee = "";
+  shownKey = i + ":" + st.round; shownCat = i; shownRound = st.round;
+  $("catNum").textContent = i === FINAL ? "Catégorie finale" : "Catégorie " + String(i + 1).padStart(2, "0") + " / " + CATS.length;
+  $("catName").textContent = CATS[i];
+  $("catName").className = "cat-title" + (i === FINAL ? " goldtext" : "");
+  const a = award(i);
+  $("awardImg").src = a.img;
+  $("awardTxt").textContent = i === FINAL ? "Le vainqueur remporte le Ballon d'or" : "Le vainqueur reçoit la médaille d'argent";
+  $("award").className = i === FINAL ? "gold" : "";
+  $("tieBanner").hidden = st.round === 1;
+  $("tieBanner").textContent = "Égalité ! Vote de départage entre " + names(st.candidates) + (st.round > 2 ? " (tour " + st.round + ")" : "");
+  const sel = $("voter");
+  sel.replaceChildren(new Option("Choisis ton nom", ""));
+  PEOPLE.forEach(p => sel.add(new Option(p.label, p.id)));
+  const grid = $("faces");
+  grid.replaceChildren();
+  PEOPLE.filter(p => st.candidates.includes(p.id)).forEach(p => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "face"; b.dataset.id = p.id; b.setAttribute("aria-pressed", "false");
+    b.append(img(face(p.id), ""), document.createTextNode(p.label));
+    b.addEventListener("click", () => { picked.nominee = p.id; syncPicks(); });
+    grid.append(b);
+  });
+  $("formMsg").textContent = "";
+  patchForm();
+}
+
+// Met à jour le compteur et les noms qui ont déjà voté sans reconstruire les champs
+function patchForm() {
+  const v = votesOf(shownCat, shownRound), done = new Set(v.map(x => x.voter));
+  $("count").textContent = v.length + " / " + THRESH;
+  $("barFill").style.width = Math.min(100, v.length / THRESH * 100) + "%";
+  [...$("voter").options].forEach(o => {
+    if (!o.value) return;
+    o.disabled = done.has(o.value);
+    o.textContent = labelOf(o.value) + (o.disabled ? " (a voté)" : "");
+  });
+  if (done.has(picked.voter)) picked.voter = "";
+  syncPicks();
+}
+
+function syncPicks() {
+  $("voter").value = picked.voter;
+  document.querySelectorAll(".face").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === picked.nominee)));
+  $("submit").disabled = !(picked.voter && picked.nominee) || canWrite === false;
+}
+
+function winCard(i, ids, fresh) {
+  const d = document.createElement("div");
+  d.className = "win" + (i === FINAL ? " gold" : "") + (fresh ? " fresh" : "");
+  const pics = document.createElement("div"); pics.className = "pics";
+  ids.forEach(id => pics.append(img(face(id), labelOf(id))));
+  const txt = document.createElement("div");
+  const t = document.createElement("div"); t.className = "t"; t.textContent = CATS[i];
+  const n = document.createElement("div"); n.className = "n"; n.textContent = names(ids);
+  const m = document.createElement("div"); m.className = "m";
+  m.append(img(award(i).img, ""), document.createTextNode(award(i).text));
+  txt.append(t, n, m);
+  d.append(pics, txt);
+  return d;
+}
+
+function render(freshCats) {
+  const cur = currentIndex();
+  const decided = CATS.map((_, i) => winnerOf(i));
+  const nDone = decided.filter(Boolean).length;
+  $("status").textContent = cur === -1
+    ? "Cérémonie terminée · " + nDone + " / " + CATS.length + " trophées remis"
+    : nDone + " / " + CATS.length + " trophées remis · le vainqueur s'affiche dès 10 votes";
+
+  $("current").hidden = cur === -1;
+  if (cur !== -1) { const st = resolve(cur); if (cur + ":" + st.round !== shownKey) buildForm(cur, st); else patchForm(); }
+  $("end").hidden = cur !== -1;
+
+  const wins = $("wins");
+  wins.replaceChildren();
+  for (let i = CATS.length - 1; i >= 0; i--) if (decided[i]) wins.append(winCard(i, decided[i], freshCats.has(i)));
+  $("palmares").hidden = nDone === 0;
+}
+
+// ---- Annonce en direct ----
+function showNextReveal() {
+  if (!$("reveal").hidden || !revealQueue.length) return;
+  const ev = revealQueue.shift(), i = ev.cat;
+  const ids = ev.type === "win" ? winnerOf(i) : ev.candidates;
+  if (!ids) return showNextReveal();
+  const ballon = ev.type === "win" && i === FINAL;
+  $("reveal").classList.toggle("gold", ballon);
+  $("revealKind").textContent = ev.type === "win" ? (ballon ? "Le Ballon d'or des OG est attribué à" : "Le vainqueur est") : "Égalité !";
+  $("revealCat").textContent = CATS[i];
+  $("revealPics").replaceChildren(...ids.map(id => img(face(id), labelOf(id))));
+  $("revealName").textContent = names(ids);
+  $("revealImg").hidden = ev.type !== "win";
+  if (ev.type === "win") $("revealImg").src = award(i).img;
+  $("revealSub").textContent = ev.type === "win" ? award(i).text : "Vote de départage entre les ex æquo";
+  $("reveal").hidden = false;
+  $("revealClose").focus();
+}
+$("revealClose").addEventListener("click", () => { $("reveal").hidden = true; showNextReveal(); });
+
+// ---- Vote ----
+$("voter").addEventListener("change", e => { picked.voter = e.target.value; syncPicks(); });
+$("submit").addEventListener("click", async () => {
+  const i = shownCat, r = shownRound, { voter, nominee } = picked;
+  if (!voter || !nominee) return;
+  if (votesOf(i, r).some(v => v.voter === voter)) { $("formMsg").textContent = labelOf(voter) + " a déjà voté pour ce tour."; return; }
+  $("submit").disabled = true;
+  $("formMsg").textContent = "Envoi…";
+  try {
+    const body = JSON.stringify(r > 1 ? { cat: i, round: r, voter, nominee } : { cat: i, voter, nominee });
+    const res = await fetch(NTFY + "/" + TOPIC, { method: "POST", body });
+    if (res.status === 429) throw { code: "busy" };
+    if (!res.ok) throw { code: "http" };
+    try { if (ingest(await res.json())) update(); } catch (e) {}
+    picked = { voter: "", nominee: "" };
+    $("formMsg").textContent = "Vote enregistré ✅ Au suivant !";
+    if (shownCat === i && shownRound === r) syncPicks();
+  } catch (e) {
+    $("formMsg").textContent = e && e.code === "busy"
+      ? "Trop de votes d'un coup, réessaie dans quelques secondes."
+      : "Le vote n'est pas passé. Vérifie ta connexion et réessaie.";
+    syncPicks();
+  }
+});
+
+// ---- PDF du palmarès (même style que le PowerPoint) ----
+const W = 1600, H = 900;
+const SERIF = '"Cinzel", "Cambria", Georgia, serif', SANS = '"Montserrat", Arial, Helvetica, sans-serif';
+const cache = {};
+function loadImg(src) {
+  if (!cache[src]) cache[src] = new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+  return cache[src];
+}
+const ring = id => "assets/rings/" + id + ".webp";
+function fitFont(ctx, text, max, size, weight, family) {
+  do { ctx.font = weight + " " + size + "px " + family; size -= 3; } while (ctx.measureText(text).width > max && size > 24);
+}
+function tracked(ctx, text, x, y, spacing, align) {
+  const chars = [...text], widths = chars.map(c => ctx.measureText(c).width);
+  const total = widths.reduce((a, b) => a + b, 0) + spacing * (chars.length - 1);
+  let cx = align === "center" ? x - total / 2 : x;
+  const prev = ctx.textAlign; ctx.textAlign = "left";
+  chars.forEach((c, k) => { ctx.fillText(c, cx, y); cx += widths[k] + spacing; });
+  ctx.textAlign = prev;
+}
+function goldFill(ctx, y0, y1) {
+  const g = ctx.createLinearGradient(0, y0, 0, y1);
+  g.addColorStop(0, "#f7e3a0"); g.addColorStop(.5, "#e2c15a"); g.addColorStop(1, "#9c7a22");
+  return g;
+}
+async function drawCover(ctx) {
+  const bg = await loadImg("assets/bg-hero.jpg");
+  if (bg) ctx.drawImage(bg, 0, 0, W, H); else { ctx.fillStyle = "#070708"; ctx.fillRect(0, 0, W, H); }
+  const ball = await loadImg("assets/ballon.png");
+  if (ball) ctx.drawImage(ball, W / 2 - 180, 40, 360, 360);
+  ctx.font = "800 104px " + SERIF; ctx.fillStyle = goldFill(ctx, 430, 540); tracked(ctx, "BALLON D'OR", W / 2, 530, 14, "center");
+  ctx.font = "600 52px " + SERIF; ctx.fillStyle = "#f5f1e6"; tracked(ctx, "DES OG", W / 2, 620, 34, "center");
+  ctx.font = "700 22px " + SANS; ctx.fillStyle = "#e2c15a"; tracked(ctx, "PALMARÈS · ÉDITION 2026", W / 2, 690, 9, "center");
+  const s = 92, gap = 22, x0 = (W - (PEOPLE.length * s + (PEOPLE.length - 1) * gap)) / 2;
+  for (let k = 0; k < PEOPLE.length; k++) { const im = await loadImg(ring(PEOPLE[k].id)); if (im) ctx.drawImage(im, x0 + k * (s + gap), 760, s, s); }
+}
+async function drawWinner(ctx, i, ids) {
+  const gold = i === FINAL;
+  const bg = await loadImg(gold ? "assets/bg-hero.jpg" : "assets/bg-portrait.jpg");
+  if (bg) ctx.drawImage(bg, 0, 0, W, H); else { ctx.fillStyle = "#070708"; ctx.fillRect(0, 0, W, H); }
+  ctx.font = "700 22px " + SANS; ctx.fillStyle = "#e2c15a";
+  tracked(ctx, gold ? "CATÉGORIE FINALE" : "CATÉGORIE " + String(i + 1).padStart(2, "0") + " / " + CATS.length, 110, 200, 8);
+  fitFont(ctx, CATS[i], 800, 76, "800", SERIF); ctx.fillStyle = gold ? goldFill(ctx, 230, 310) : "#f5f1e6"; ctx.fillText(CATS[i], 110, 300);
+  ctx.font = "700 20px " + SANS; ctx.fillStyle = "#9a927e"; tracked(ctx, gold ? "LE BALLON D'OR EST ATTRIBUÉ À" : "LE VAINQUEUR EST", 110, 400, 7);
+  fitFont(ctx, names(ids).toUpperCase(), 800, 108, "800", SERIF); ctx.fillStyle = "#f5f1e6"; ctx.fillText(names(ids).toUpperCase(), 110, 520);
+  const aw = await loadImg(award(i).img);
+  if (aw) ctx.drawImage(aw, 100, 590, 130, 130);
+  ctx.font = (gold ? "800 50px " : "600 40px ") + (gold ? SERIF : SANS);
+  ctx.fillStyle = gold ? goldFill(ctx, 630, 690) : "#d9dde3"; ctx.fillText(award(i).text, 250, 672);
+  const n = ids.length, size = Math.min(600, (660 - (n - 1) * 24) / n), total = n * size + (n - 1) * 24;
+  for (let k = 0; k < n; k++) {
+    const im = await loadImg(ring(ids[k]));
+    if (im) ctx.drawImage(im, 1215 - total / 2 + k * (size + 24), 450 - size / 2, size, size);
+  }
+}
+async function buildPdf() {
+  try { await Promise.all([document.fonts.load('800 80px "Cinzel"'), document.fonts.load('600 40px "Cinzel"'), document.fonts.load('700 20px "Montserrat"'), document.fonts.load('600 40px "Montserrat"')]); } catch (e) {}
+  const canvas = document.createElement("canvas"); canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  const pdf = new window.jspdf.jsPDF({ orientation: "landscape", unit: "pt", format: [W, H], compress: true });
+  await drawCover(ctx);
+  pdf.addImage(canvas.toDataURL("image/jpeg", 0.9), "JPEG", 0, 0, W, H);
+  for (let i = 0; i < CATS.length; i++) {
+    pdf.addPage([W, H], "landscape");
+    await drawWinner(ctx, i, winnerOf(i));
+    pdf.addImage(canvas.toDataURL("image/jpeg", 0.9), "JPEG", 0, 0, W, H);
+  }
+  return pdf.output("blob");
+}
+$("pdfBtn").addEventListener("click", async () => {
+  const msg = $("pdfMsg");
+  if (!window.jspdf) { msg.textContent = "Le générateur de PDF n'a pas pu se charger. Recharge la page."; return; }
+  $("pdfBtn").disabled = true; msg.textContent = "Création du PDF…";
+  try {
+    const blob = await buildPdf();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "Ballon dor des OG - Palmares.pdf";
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    msg.textContent = "PDF prêt ✅";
+  } catch (e) {
+    msg.textContent = "Le PDF n'a pas pu être créé. Réessaie.";
+  } finally { $("pdfBtn").disabled = false; }
+});
+
+// ---- Connexion au vote en direct ----
+const seen = new Set(), raw = [];
+// Un message du canal = un vote. Tout le monde les range dans le même ordre (heure du serveur, puis id),
+// et seul le premier vote de chaque personne par tour compte.
+function ingest(m) {
+  if (!m || m.event !== "message" || typeof m.id !== "string" || seen.has(m.id)) return false;
+  seen.add(m.id);
+  let v; try { v = JSON.parse(m.message); } catch (e) { return false; }
+  if (!v || !Number.isInteger(v.cat) || v.cat < 0 || v.cat >= CATS.length || !IDS.has(v.voter) || !IDS.has(v.nominee)) return false;
+  if (v.round !== undefined && !(Number.isInteger(v.round) && v.round >= 1 && v.round <= 30)) return false;
+  raw.push({ id: m.id, at: (Number(m.time) || 0) * 1000, cat: v.cat, round: v.round, voter: v.voter, nominee: v.nominee });
+  return true;
+}
+function rebuildVotes() {
+  raw.sort((a, b) => (a.at - b.at) || (a.id < b.id ? -1 : 1));
+  const first = new Map();
+  raw.forEach(v => { const k = v.cat + ":" + (v.round || 1) + ":" + v.voter; if (!first.has(k)) first.set(k, v); });
+  votes = [...first.values()];
+}
+function update() {
+  rebuildVotes();
+  const states = CATS.map((_, i) => resolve(i));
+  const now = new Set();
+  states.forEach((st, i) => { if (st.winner) now.add("w" + i); else if (st.round > 1) now.add("t" + i + ":" + st.round); });
+  const fresh = new Set();
+  if (known) states.forEach((st, i) => {
+    if (st.winner && !known.has("w" + i)) { fresh.add(i); revealQueue.push({ type: "win", cat: i }); }
+    else if (!st.winner && st.round > 1 && !known.has("t" + i + ":" + st.round)) revealQueue.push({ type: "tie", cat: i, candidates: st.candidates });
+  });
+  known = now;
+  render(fresh);
+  showNextReveal();
+}
+async function boot() {
+  $("status").textContent = "Connexion au vote…";
+  // 1) les votes déjà envoyés (sans annonce), 2) le direct
+  try {
+    const res = await fetch(NTFY + "/" + TOPIC + "/json?poll=1&since=all");
+    const text = await res.text();
+    text.split("\n").forEach(line => { if (line.trim()) { try { ingest(JSON.parse(line)); } catch (e) {} } });
+  } catch (e) { $("note").textContent = "Le vote ne répond pas pour l'instant. Vérifie ta connexion."; }
+  rebuildVotes();
+  known = new Set();
+  CATS.forEach((_, i) => { const st = resolve(i); if (st.winner) known.add("w" + i); else if (st.round > 1) known.add("t" + i + ":" + st.round); });
+  render(new Set());
+  const es = new EventSource(NTFY + "/" + TOPIC + "/sse?since=all");
+  es.onopen = () => { online = true; $("note").textContent = ""; };
+  es.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (err) { return; } if (ingest(m)) update(); };
+  es.onerror = () => { online = false; $("note").textContent = "Connexion perdue, reconnexion en cours…"; };
+}
+
+// ---- Page de test : 10 faux votes d'un coup sur la catégorie en cours ----
+$("simBtn").addEventListener("click", async () => {
+  const i = currentIndex();
+  if (i === -1) { $("simMsg").textContent = "Tout est déjà voté."; return; }
+  const st = resolve(i), done = new Set(votesOf(i, st.round).map(v => v.voter));
+  const voters = PEOPLE.map(p => p.id).filter(id => !done.has(id));
+  const fav = st.candidates[Math.floor(Math.random() * st.candidates.length)];
+  $("simBtn").disabled = true; $("simMsg").textContent = "Envoi des votes…";
+  let ok = 0;
+  for (let k = 0; k < Math.min(THRESH - done.size, voters.length); k++) {
+    const nominee = k < 6 || st.candidates.length === 1 ? fav : st.candidates[Math.floor(Math.random() * st.candidates.length)];
+    const body = JSON.stringify(st.round > 1 ? { cat: i, round: st.round, voter: voters[k], nominee } : { cat: i, voter: voters[k], nominee });
+    try { const r = await fetch(NTFY + "/" + TOPIC, { method: "POST", body }); if (r.ok) { ok++; try { if (ingest(await r.json())) update(); } catch (e) {} } } catch (e) {}
+    await new Promise(r => setTimeout(r, 250));
+  }
+  $("simBtn").disabled = false;
+  $("simMsg").textContent = ok ? ok + " votes envoyés ✅" : "Les votes ne sont pas passés. Vérifie ta connexion.";
+});
+boot();
+</script>
+</body>
+</html>
