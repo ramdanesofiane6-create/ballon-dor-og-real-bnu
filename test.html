@@ -482,15 +482,19 @@ $("simBtn").addEventListener("click", async () => {
   const voters = PEOPLE.map(p => p.id).filter(id => !done.has(id));
   const fav = st.candidates[Math.floor(Math.random() * st.candidates.length)];
   $("simBtn").disabled = true; $("simMsg").textContent = "Envoi des votes…";
-  let ok = 0;
+  let ok = 0, lastErr = "";
   for (let k = 0; k < Math.min(THRESH - done.size, voters.length); k++) {
     const nominee = k < 6 || st.candidates.length === 1 ? fav : st.candidates[Math.floor(Math.random() * st.candidates.length)];
     const body = JSON.stringify(st.round > 1 ? { cat: i, round: st.round, voter: voters[k], nominee } : { cat: i, voter: voters[k], nominee });
-    try { const r = await fetch(NTFY + "/" + TOPIC, { method: "POST", body }); if (r.ok) { ok++; try { if (ingest(await r.json())) update(); } catch (e) {} } } catch (e) {}
+    try {
+      const r = await fetch(NTFY + "/" + TOPIC, { method: "POST", body });
+      if (r.ok) { ok++; try { if (ingest(await r.json())) update(); } catch (e) {} }
+      else { let txt = ""; try { txt = (await r.text()).slice(0, 160); } catch (e) {} lastErr = "HTTP " + r.status + " " + txt; }
+    } catch (e) { lastErr = (e && e.name) + " : " + (e && e.message); }
     await new Promise(r => setTimeout(r, 250));
   }
   $("simBtn").disabled = false;
-  $("simMsg").textContent = ok ? ok + " votes envoyés ✅" : "Les votes ne sont pas passés. Vérifie ta connexion.";
+  $("simMsg").textContent = ok ? ok + " votes envoyés ✅" + (lastErr ? " (erreur : " + lastErr + ")" : "") : "Les votes ne sont pas passés. Détail : " + lastErr;
 });
 boot();
 </script>
